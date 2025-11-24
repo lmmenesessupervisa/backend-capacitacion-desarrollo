@@ -1,0 +1,20 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  host: localhost
+  port: 5432
+  username: superaccess
+  password: 900284079
+
+development:
+  <<: *default
+  database: superaccess_development
+
+test:
+  <<: *default
+  database: superaccess_test
+
+production:
+  <<: *default
+  database: superaccess_production
