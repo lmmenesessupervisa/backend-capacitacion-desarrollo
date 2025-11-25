@@ -3,18 +3,18 @@ class MovementsController < ApplicationController
 
   # GET /movements
   def index
-    # Filtrar movimientos del día actual
     today = Date.today.strftime('%d-%m-%Y')
-    @movements = Movement.includes(authorization: :person)
+
+    movements = Movement.includes(authorization: :person)
                         .where("create_time LIKE ?", "#{today}%")
                         .order(created_at: :desc)
-    
-    render json: @movements, include: { authorization: { include: :person } }
+
+    success_response(movements, include: { authorization: { include: :person } })
   end
 
   # GET /movements/1
   def show
-    render json: @movement, include: { authorization: { include: :person } }
+    success_response(@movement, include: { authorization: { include: :person } })
   end
 
   # POST /movements
@@ -26,18 +26,19 @@ class MovementsController < ApplicationController
     )
 
     if result[:success]
-      render json: result[:movement], include: { authorization: { include: :person } }, status: :created
+      success_response(result[:movement], :created,
+                       include: { authorization: { include: :person } })
     else
-      render json: { error: result[:error] }, status: :unprocessable_entity
+      error_response(result[:error])
     end
   end
 
   # PATCH/PUT /movements/1
   def update
     if @movement.update(movement_params)
-      render json: @movement
+      success_response(@movement)
     else
-      render json: @movement.errors, status: :unprocessable_entity
+      error_response(model_errors(@movement))
     end
   end
 

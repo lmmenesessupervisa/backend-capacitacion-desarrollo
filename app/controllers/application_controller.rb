@@ -1,18 +1,20 @@
 class ApplicationController < ActionController::API
+  include JsonResponseHelper
+
   rescue_from ActiveRecord::RecordNotFound, with: :record_not_found
   rescue_from ActiveRecord::RecordInvalid, with: :record_invalid
 
   def health
-    render json: { status: 'OK', message: 'SuperAccess API funcionando' }
+    success_response({ status: 'OK', message: 'SuperAccess API funcionando' })
   end
 
   private
 
   def record_not_found
-    render json: { error: 'Registro no encontrado' }, status: :not_found
+    error_response('Registro no encontrado', :not_found)
   end
 
   def record_invalid(exception)
-    render json: { error: exception.record.errors.full_messages }, status: :unprocessable_entity
+    error_response(exception.record.errors.full_messages, :unprocessable_entity)
   end
 end
